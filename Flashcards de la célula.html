@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flashcards de la célula</title>
+<meta name="claude:search" content="Tarjetas de estudio (flashcards) en español sobre la célula y sus organelos. Haz clic en una tarjeta para girarla y ver la definición, y usa los botones o las flechas del teclado para avanzar y retroceder. Diseño moderno en verde azulado y coral, con tarjeta centrada y pie de página con el autor.">
+<style>
+/* Diseño: columna única, tarjeta centrada en pantalla, pie de página fijo al final */
+:root{
+  --bg:#eef5f3; --bg2:#dcebe7; --ink:#10302a; --muted:#4d6b64;
+  --primary:#0e8f7e; --primary-ink:#ffffff; --accent:#ff6b57;
+  --surface:#ffffff; --line:#c9ddd8; --shadow:0 24px 50px -22px rgba(14,80,70,.45);
+  --font-display:"Fraunces", Georgia, "Times New Roman", serif;
+  --font-body:"DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0c1816; --bg2:#12271f; --ink:#e6f4f0; --muted:#98b7af;
+    --primary:#2fc4ae; --primary-ink:#06231e; --accent:#ff8573;
+    --surface:#15262a; --line:#27413b; --shadow:0 24px 50px -22px rgba(0,0,0,.8);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0c1816; --bg2:#12271f; --ink:#e6f4f0; --muted:#98b7af;
+  --primary:#2fc4ae; --primary-ink:#06231e; --accent:#ff8573;
+  --surface:#15262a; --line:#27413b; --shadow:0 24px 50px -22px rgba(0,0,0,.8);
+  color-scheme:dark;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(1200px 600px at 50% -10%,var(--bg2),var(--bg));color:var(--ink);font-family:var(--font-body);-webkit-font-smoothing:antialiased}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap">
+</head>
+<body>
+<style>
+.app{min-height:100%;display:flex;flex-direction:column;align-items:center;padding:0 16px}
+.top{width:100%;max-width:640px;padding-top:28px;text-align:center}
+.top h1{font-family:var(--font-display);font-size:clamp(1.6rem,4.5vw,2.2rem);margin:0 0 6px;text-wrap:balance;letter-spacing:-.01em}
+.top p{margin:0;color:var(--muted);font-size:.98rem}
+.progress{margin:18px auto 0;height:6px;border-radius:99px;background:var(--line);overflow:hidden;max-width:420px}
+.progress i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--primary),var(--accent));transition:width .35s ease}
+</style>
+<div class="app">
+  <header class="top">
+    <h1>La célula: tarjetas de estudio</h1>
+    <p>Haz clic en la tarjeta para ver la definición.</p>
+    <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+  </header>
+
+<style>
+.stage{flex:1;width:100%;max-width:640px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:22px 0}
+.counter{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:500;font-size:.95rem;letter-spacing:.02em}
+.scene{width:100%;max-width:560px;height:clamp(260px,46vh,380px);perspective:1400px}
+.card{position:relative;width:100%;height:100%;border:0;padding:0;background:none;cursor:pointer;transform-style:preserve-3d;transition:transform .65s cubic-bezier(.2,.8,.2,1);font:inherit;color:inherit;display:block;text-align:center;-webkit-tap-highlight-color:transparent}
+.card.is-flipped{transform:rotateY(180deg)}
+.card:focus-visible{outline:3px solid var(--accent);outline-offset:6px;border-radius:26px}
+.face{position:absolute;inset:0;border-radius:24px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px 26px;box-shadow:var(--shadow);overflow:hidden}
+.front{background:linear-gradient(145deg,var(--primary),#0a6b7a);color:var(--primary-ink)}
+.front::after{content:"";position:absolute;right:-60px;bottom:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.28),rgba(255,255,255,0) 70%);border:2px solid rgba(255,255,255,.25)}
+.front::before{content:"";position:absolute;left:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.1)}
+.back{background:var(--surface);border:2px solid var(--line);transform:rotateY(180deg);justify-content:flex-start;overflow-y:auto}
+.tag{position:relative;z-index:1;font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.2)}
+.back .tag{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.term{position:relative;z-index:1;font-family:var(--font-display);font-weight:700;font-size:clamp(1.7rem,6vw,2.6rem);line-height:1.15;text-wrap:balance;margin:0}
+.hint{position:relative;z-index:1;font-size:.88rem;opacity:.85}
+.def{font-size:clamp(1rem,2.8vw,1.18rem);line-height:1.55;margin:auto 0;text-wrap:pretty;max-width:46ch}
+.back .term{font-size:clamp(1.2rem,3.6vw,1.5rem);color:var(--primary)}
+.controls{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.btn{font:inherit;font-weight:700;font-size:1rem;cursor:pointer;border-radius:99px;padding:13px 26px;border:2px solid var(--primary);background:transparent;color:var(--primary);transition:transform .15s ease,background .2s ease,color .2s ease;min-height:48px}
+.btn:hover{background:color-mix(in srgb,var(--primary) 12%,transparent)}
+.btn:active{transform:scale(.96)}
+.btn:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.btn.solid{background:var(--primary);color:var(--primary-ink)}
+.btn.solid:hover{background:color-mix(in srgb,var(--primary) 85%,#000)}
+.btn.ghost{border-color:var(--line);color:var(--muted);padding:13px 18px}
+</style>
+  <main class="stage">
+    <div class="counter" id="counter" aria-live="polite">1 / 14</div>
+    <div class="scene">
+      <button class="card" id="card" type="button" aria-label="Tarjeta de estudio. Pulsa para girar.">
+        <span class="face front">
+          <span class="tag" id="tag-front">Estructura</span>
+          <h2 class="term" id="term-front">Célula</h2>
+          <span class="hint">Toca para ver la definición</span>
+        </span>
+        <span class="face back">
+          <span class="tag">Definición</span>
+          <h2 class="term" id="term-back">Célula</h2>
+          <p class="def" id="def"></p>
+        </span>
+      </button>
+    </div>
+    <div class="controls">
+      <button class="btn" id="prev" type="button">&larr; Anterior</button>
+      <button class="btn solid" id="next" type="button">Siguiente &rarr;</button>
+      <button class="btn ghost" id="shuffle" type="button">Mezclar</button>
+    </div>
+  </main>
+
+<style>
+.foot{width:100%;text-align:center;padding:18px 0 22px;border-top:1px solid var(--line);color:var(--muted);font-size:.92rem}
+.foot strong{color:var(--ink);font-weight:700}
+</style>
+  <footer class="foot">Creado por <strong>Girón Caicedo Miguel Adonis</strong></footer>
+</div>
+
+<script>
+var cards = [
+  {t:"Célula", g:"Unidad básica", d:"Unidad estructural y funcional de todos los seres vivos. Todo organismo está formado por una o más células, y cada una proviene de otra célula preexistente."},
+  {t:"Membrana plasmática", g:"Estructura", d:"Capa delgada de fosfolípidos y proteínas que rodea la célula. Es selectivamente permeable: controla qué sustancias entran y salen."},
+  {t:"Núcleo", g:"Organelo", d:"Organelo que contiene el material genético (ADN) y dirige las actividades de la célula. Está rodeado por una doble membrana llamada envoltura nuclear."},
+  {t:"Citoplasma", g:"Estructura", d:"Medio gelatinoso entre la membrana plasmática y el núcleo. Contiene el citosol y los organelos, y en él ocurren muchas reacciones químicas."},
+  {t:"Mitocondria", g:"Organelo", d:"Organelo con doble membrana donde se realiza la respiración celular y se produce la mayor parte del ATP, la energía que usa la célula."},
+  {t:"Ribosoma", g:"Organelo", d:"Estructura pequeña, sin membrana, formada por ARN ribosómico y proteínas. Es el sitio donde se fabrican las proteínas (síntesis proteica)."},
+  {t:"Retículo endoplasmático rugoso", g:"Organelo", d:"Red de membranas cubierta de ribosomas. Sintetiza proteínas y las modifica y transporta hacia otras partes de la célula."},
+  {t:"Retículo endoplasmático liso", g:"Organelo", d:"Red de membranas sin ribosomas. Produce lípidos, participa en la desintoxicación de sustancias y almacena calcio."},
+  {t:"Aparato de Golgi", g:"Organelo", d:"Conjunto de sacos aplanados que modifica, clasifica, empaqueta y distribuye proteínas y lípidos en vesículas."},
+  {t:"Lisosoma", g:"Organelo", d:"Vesícula con enzimas digestivas que degrada desechos, moléculas sobrantes y organelos dañados. Es el sistema de reciclaje de la célula."},
+  {t:"Cloroplasto", g:"Organelo vegetal", d:"Organelo de las células vegetales y algas que contiene clorofila. Realiza la fotosíntesis, transformando la luz solar en azúcares."},
+  {t:"Pared celular", g:"Estructura vegetal", d:"Cubierta rígida externa a la membrana en plantas, hongos y bacterias. En las plantas es de celulosa y da forma y protección a la célula."},
+  {t:"Vacuola", g:"Organelo", d:"Compartimento rodeado de membrana que almacena agua, nutrientes y desechos. En las células vegetales es grande y mantiene la presión de turgencia."},
+  {t:"Citoesqueleto", g:"Estructura", d:"Red de filamentos proteicos (microfilamentos, filamentos intermedios y microtúbulos) que da forma a la célula, la sostiene y permite el movimiento interno."}
+];
+var order = cards.map(function(_, i){ return i; });
+var idx = 0;
+var $ = function(id){ return document.getElementById(id); };
+var card = $("card");
+
+function render(wasFlipped){
+  var c = cards[order[idx]];
+  $("term-front").textContent = c.t;
+  $("tag-front").textContent = c.g;
+  var setBack = function(){
+    $("term-back").textContent = c.t;
+    $("def").textContent = c.d;
+  };
+  if (wasFlipped) { setTimeout(setBack, 300); } else { setBack(); }
+  $("counter").textContent = (idx + 1) + " / " + cards.length;
+  $("bar").style.width = ((idx + 1) / cards.length * 100) + "%";
+}
+function flip(){
+  var on = card.classList.toggle("is-flipped");
+  card.setAttribute("aria-label", on ? "Definición mostrada. Pulsa para volver al término." : "Tarjeta de estudio. Pulsa para girar.");
+}
+function go(step){
+  var was = card.classList.contains("is-flipped");
+  card.classList.remove("is-flipped");
+  idx = (idx + step + cards.length) % cards.length;
+  render(was);
+}
+function shuffle(){
+  for (var i = order.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = order[i]; order[i] = order[j]; order[j] = t;
+  }
+  var was = card.classList.contains("is-flipped");
+  card.classList.remove("is-flipped");
+  idx = 0;
+  render(was);
+}
+card.addEventListener("click", flip);
+$("next").addEventListener("click", function(){ go(1); });
+$("prev").addEventListener("click", function(){ go(-1); });
+$("shuffle").addEventListener("click", shuffle);
+document.addEventListener("keydown", function(e){
+  if (e.key === "ArrowRight") { go(1); }
+  else if (e.key === "ArrowLeft") { go(-1); }
+});
+render(false);
+</script>
+</body>
+</html>
